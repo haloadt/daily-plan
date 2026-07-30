@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F3C9CC">
+<title>Daily Plan</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root{
+    --paper:#FBF3EE; --card:#FFFFFF; --ink:#4A3B35;
+    --pink:#F3C9CC; --pink-dark:#E8A4AA;
+    --sage:#CFE1D2; --sage-dark:#9CC2A3;
+    --butter:#F6E3B4; --lavender:#DAD3EE; --line:#EFE2DA;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--paper); font-family:'Nunito', sans-serif; color:var(--ink); min-height:100vh; }
+  .wrap{ max-width:520px; margin:0 auto; padding:22px 16px 60px; }
+
+  .offline-banner{
+    display:none; text-align:center; font-size:0.8rem;
+    background:#eaf6ee; color:#3f6b47; border-radius:10px; padding:8px 12px; margin-bottom:16px;
+  }
+  .offline-banner.show{ display:block; }
+
+  .header{ background:var(--card); border-radius:18px; padding:22px 18px 16px; margin-bottom:16px; box-shadow:0 2px 10px rgba(0,0,0,0.04); text-align:center; }
+  .header .bow{ font-size:1.6rem; }
+  .header h1{ font-family:'Caveat', cursive; font-size:3rem; margin:2px 0 2px; letter-spacing:1px; color:#5A4A42; }
+  .header .tagline{ font-size:0.82rem; opacity:0.6; margin-bottom:12px; }
+  .date-row{ display:flex; align-items:center; justify-content:center; gap:8px; font-size:0.9rem; font-weight:700; }
+  .date-row input[type="date"]{ border:none; background:var(--paper); border-radius:8px; padding:6px 10px; font-family:'Nunito',sans-serif; font-weight:700; color:var(--ink); }
+
+  .card{ background:var(--card); border-radius:16px; padding:16px 16px 14px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+  .card-title{ display:flex; align-items:center; gap:8px; font-weight:800; font-size:0.92rem; margin-bottom:12px; text-transform:uppercase; letter-spacing:0.4px; }
+  .card-title .badge{ display:inline-block; width:8px; height:8px; border-radius:50%; }
+  .card.focus .badge{ background:var(--pink-dark); }
+  .card.priorities .badge{ background:var(--butter); }
+  .card.todo .badge{ background:var(--sage-dark); }
+  .card.schedule .badge{ background:var(--lavender); }
+  .card.water .badge{ background:#9AD1E0; }
+  .card.meals .badge{ background:var(--pink-dark); }
+  .card.selfcare .badge{ background:var(--sage-dark); }
+  .card.goals .badge{ background:var(--butter); }
+  .card.mood .badge{ background:var(--lavender); }
+  .card.gratitude .badge{ background:var(--pink-dark); }
+  .card.tomorrow .badge{ background:var(--sage-dark); }
+  .card.notes .badge{ background:var(--butter); }
+
+  textarea, input[type="text"]{ width:100%; border:none; border-bottom:1.5px dashed var(--line); background:transparent; font-family:'Nunito',sans-serif; font-size:0.88rem; padding:6px 2px; outline:none; color:var(--ink); }
+  textarea{ resize:none; }
+  input[type="text"]:focus, textarea:focus{ border-color:var(--pink-dark); }
+  .focus-box textarea{ height:70px; border-bottom:none; }
+
+  .priority-row{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .priority-num{ width:24px; height:24px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:800; color:#fff; }
+  .priority-num.p1{ background:var(--pink-dark); }
+  .priority-num.p2{ background:var(--butter); color:#8a6d1f; }
+  .priority-num.p3{ background:var(--sage-dark); }
+  .priority-num.p4{ background:var(--lavender); color:#564d8a; }
+
+  .todo-item{ display:flex; align-items:center; gap:10px; margin-bottom:9px; }
+  .todo-item input[type="checkbox"]{ width:18px; height:18px; accent-color:var(--sage-dark); flex-shrink:0; }
+  .todo-item input[type="text"]{ flex:1; }
+  .todo-item.done input[type="text"]{ text-decoration:line-through; opacity:0.5; }
+  .todo-del{ border:none; background:none; color:#ccc; font-size:1rem; cursor:pointer; }
+  .todo-del:hover{ color:#e05a5a; }
+  .add-line{ display:flex; align-items:center; gap:8px; margin-top:6px; font-size:0.85rem; opacity:0.55; cursor:pointer; }
+  .add-line button{ border:1.5px dashed #ccc; background:none; border-radius:8px; width:22px; height:22px; font-size:0.9rem; cursor:pointer; color:#999; }
+
+  .hour-row{ display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px dashed var(--line); }
+  .hour-row:last-child{ border-bottom:none; }
+  .hour-row input[type="text"]{ border-bottom:none; }
+  .hour-time{ width:auto; flex-shrink:0; font-size:0.8rem; font-weight:700; opacity:0.75; border-bottom:none; padding:4px 2px; }
+
+  .water-row{ display:flex; gap:8px; justify-content:center; margin:6px 0 8px; flex-wrap:wrap; }
+  .drop{ font-size:1.5rem; cursor:pointer; opacity:0.3; transition:opacity 0.15s, transform 0.15s; user-select:none; }
+  .drop.filled{ opacity:1; transform:scale(1.1); }
+  .water-caption{ text-align:center; font-size:0.78rem; opacity:0.55; font-style:italic; }
+
+  .meal-row{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .meal-tag{ font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:8px; flex-shrink:0; width:76px; text-align:center; }
+  .meal-tag.tag-breakfast{ background:var(--pink); color:#8a4a4f; }
+  .meal-tag.tag-lunch{ background:var(--butter); color:#8a6d1f; }
+  .meal-tag.tag-dinner{ background:var(--sage); color:#3f6b47; }
+  .meal-tag.tag-snacks{ background:var(--lavender); color:#564d8a; }
+  .meal-row input[type="text"]{ flex:1; }
+
+  .mood-row{ display:flex; justify-content:space-between; padding:6px 4px 4px; }
+  .mood-emoji{ font-size:1.7rem; cursor:pointer; opacity:0.35; transition:all 0.15s; border-radius:50%; padding:4px; }
+  .mood-emoji.selected{ opacity:1; background:var(--butter); transform:scale(1.15); }
+  .mood-caption{ text-align:center; font-size:0.78rem; opacity:0.55; font-style:italic; margin-top:4px; }
+
+  .gratitude-row{ display:flex; align-items:center; gap:10px; margin-bottom:9px; }
+  .gratitude-num{ font-weight:800; opacity:0.5; width:14px; flex-shrink:0; }
+
+  .plan-row{ display:flex; align-items:center; gap:10px; margin-bottom:9px; }
+  .plan-dot{ width:6px; height:6px; border-radius:50%; background:var(--sage-dark); flex-shrink:0; }
+  .plan-row input[type="text"]{ flex:1; }
+
+  .notes-area{ height:90px; }
+
+  .install-hint{ text-align:center; font-size:0.78rem; opacity:0.55; margin-top:10px; }
+  footer{ text-align:center; font-size:0.8rem; opacity:0.5; margin-top:6px; font-style:italic; }
+
+  .save-toast{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px); background:#4A3B35; color:#fff; padding:8px 16px; border-radius:20px; font-size:0.8rem; opacity:0; transition:all 0.3s ease; pointer-events:none; }
+  .save-toast.show{ opacity:0.9; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="save-toast" id="toast">Saved</div>
+
+<script>
+const STORAGE_KEY_PREFIX = "daily-plan:";
+
+function todayKey(dateStr){ return STORAGE_KEY_PREFIX + dateStr; }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+function defaultState(){
+  return {
+    date: todayISO(),
+    focus: "",
+    priorities: ["", "", ""],
+    todos: [
+      { id:"t1", label:"", done:false },
+      { id:"t2", label:"", done:false },
+      { id:"t3", label:"", done:false },
+      { id:"t4", label:"", done:false }
+    ],
+    hours: [
+      { id:"h1", time:"06:00:00", text:"" },
+      { id:"h2", time:"07:00:00", text:"" },
+      { id:"h3", time:"08:00:00", text:"" }
+    ],
+    water: 0,
+    meals: { Breakfast:"", Lunch:"", Dinner:"", Snacks:"" },
+    selfcare: [
+      { id:"s1", label:"Skincare", done:false },
+      { id:"s2", label:"Workout", done:false },
+      { id:"s3", label:"Read", done:false },
+      { id:"s4", label:"Journal", done:false },
+      { id:"s5", label:"Stretch", done:false },
+      { id:"s6", label:"Vitamins", done:false },
+      { id:"s7", label:"No Screen Time", done:false }
+    ],
+    goals: [
+      { id:"g1", label:"", done:false },
+      { id:"g2", label:"", done:false },
+      { id:"g3", label:"", done:false }
+    ],
+    mood: null,
+    gratitude: ["", "", ""],
+    tomorrow: [
+      { id:"p1", label:"" },
+      { id:"p2", label:"" },
+      { id:"p3", label:"" }
+    ],
+    notes: ""
+  };
+}
+
+let state = null;
+let saveTimeout = null;
+const root = document.getElementById('root');
+const toast = document.getElementById('toast');
+
+function loadState(dateStr){
+  const key = todayKey(dateStr);
+  try{
+    const raw = localStorage.getItem(key);
+    state = raw ? JSON.parse(raw) : defaultState();
+    state.date = dateStr;
+  }catch(e){
+    console.error(e);
+    state = defaultState();
+    state.date = dateStr;
+  }
+  render();
+}
+
+function scheduleSave(){
+  if(saveTimeout) clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(saveState, 400);
+}
+
+function saveState(){
+  const key = todayKey(state.date);
+  try{
+    localStorage.setItem(key, JSON.stringify(state));
+    showToast('Saved');
+  }catch(e){
+    console.error('Save failed', e);
+    showToast("Couldn't save — device storage may be full", 3000);
+  }
+}
+
+function showToast(msg, duration){
+  toast.textContent = msg || 'Saved';
+  toast.classList.add('show');
+  setTimeout(()=> toast.classList.remove('show'), duration || 1200);
+}
+
+function escapeAttr(str){
+  return (str||"").replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function changeDay(delta){
+  const d = new Date(state.date);
+  d.setDate(d.getDate()+delta);
+  loadState(d.toISOString().slice(0,10));
+}
+
+function addTask(section){
+  const input = document.getElementById(`add-${section}`);
+  const val = (input.value||"").trim();
+  if(!val) return;
+  const newId = `${section}-custom-${Date.now()}`;
+  dayDataForSection(section).push({ id:newId, label:val, done:false });
+  saveState(); render();
+}
+function dayDataForSection(section){
+  if(section === 'todo') return state.todos;
+  if(section === 'goal') return state.goals;
+  if(section === 'selfcare') return state.selfcare;
+}
+
+function render(){
+  let totalTasks=0, doneTasks=0;
+  for(const s of [state.todos, state.goals, state.selfcare]){
+    s.forEach(t=>{ totalTasks++; if(t.done) doneTasks++; });
+  }
+  const pct = totalTasks ? Math.round((doneTasks/totalTasks)*100) : 0;
+
+  const html = `
+    <div class="wrap">
+      <div class="offline-banner ${!navigator.onLine ? 'show':''}" id="offlineBanner">📴 Offline — everything still works, saved right on this device.</div>
+      <div class="header">
+        <div class="bow">🎀</div>
+        <h1>Daily Plan</h1>
+        <div class="tagline">plan your day, stay focused, make it happen! ♡</div>
+        <div class="date-row">
+          <span>Date:</span>
+          <input type="date" id="dateInput" value="${state.date}">
+        </div>
+      </div>
+
+      <div class="card focus focus-box">
+        <div class="card-title"><span class="badge"></span>Today's Focus</div>
+        <textarea id="focusInput" placeholder="What matters most today?">${state.focus}</textarea>
+      </div>
+
+      <div class="card priorities">
+        <div class="card-title"><span class="badge"></span>Top 3 Priorities</div>
+        ${state.priorities.map((v,i)=>`
+          <div class="priority-row">
+            <div class="priority-num p${i+1}">${i+1}</div>
+            <input type="text" data-index="${i}" class="priority-input" value="${escapeAttr(v)}" placeholder="Priority ${i+1}">
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card todo">
+        <div class="card-title"><span class="badge"></span>To-Do List</div>
+        ${state.todos.map(t=>`
+          <div class="todo-item ${t.done?'done':''}">
+            <input type="checkbox" data-id="${t.id}" class="todo-check" ${t.done?'checked':''}>
+            <input type="text" data-id="${t.id}" class="todo-text" value="${escapeAttr(t.label)}" placeholder="Task...">
+            <button class="todo-del" data-id="${t.id}" data-list="todos">✕</button>
+          </div>
+        `).join('')}
+        <div class="add-line" id="addTodo"><button>+</button> Add task</div>
+      </div>
+
+      <div class="card schedule">
+        <div class="card-title"><span class="badge"></span>Hourly Schedule</div>
+        ${state.hours.map(h=>`
+          <div class="hour-row">
+            <input type="time" step="1" data-id="${h.id}" class="hour-time" value="${escapeAttr(h.time)}">
+            <input type="text" data-id="${h.id}" class="hour-input" value="${escapeAttr(h.text)}" placeholder="—">
+            <button class="todo-del" data-id="${h.id}" data-list="hours">✕</button>
+          </div>
+        `).join('')}
+        <div class="add-line" id="addHour"><button>+</button> Add time slot</div>
+      </div>
+
+      <div class="card water">
+        <div class="card-title"><span class="badge"></span>Water Tracker</div>
+        <div class="water-row">
+          ${[0,1,2,3,4,5,6,7].map(i=>`<span class="drop ${i < state.water ? 'filled':''}" data-index="${i}">💧</span>`).join('')}
+        </div>
+        <div class="water-caption">drink more water! ♡</div>
+      </div>
+
+      <div class="card meals">
+        <div class="card-title"><span class="badge"></span>Meals</div>
+        ${Object.keys(state.meals).map(m=>`
+          <div class="meal-row">
+            <div class="meal-tag tag-${m.toLowerCase()}">${m.toUpperCase()}</div>
+            <input type="text" data-meal="${m}" class="meal-input" value="${escapeAttr(state.meals[m])}" placeholder="...">
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card selfcare">
+        <div class="card-title"><span class="badge"></span>Self-Care Checklist</div>
+        ${state.selfcare.map(s=>`
+          <div class="todo-item ${s.done ? 'done':''}">
+            <input type="checkbox" data-id="${s.id}" class="selfcare-check" ${s.done?'checked':''}>
+            <input type="text" data-id="${s.id}" class="selfcare-text" value="${escapeAttr(s.label)}" placeholder="Item...">
+            <button class="todo-del" data-id="${s.id}" data-list="selfcare">✕</button>
+          </div>
+        `).join('')}
+        <div class="add-line" id="addSelfcare"><button>+</button> Add item</div>
+      </div>
+
+      <div class="card goals">
+        <div class="card-title"><span class="badge"></span>Study / Work Goals</div>
+        ${state.goals.map(g=>`
+          <div class="todo-item ${g.done?'done':''}">
+            <input type="checkbox" data-id="${g.id}" class="goal-check" ${g.done?'checked':''}>
+            <input type="text" data-id="${g.id}" class="goal-text" value="${escapeAttr(g.label)}" placeholder="Goal...">
+            <button class="todo-del" data-id="${g.id}" data-list="goals">✕</button>
+          </div>
+        `).join('')}
+        <div class="add-line" id="addGoal"><button>+</button> Add goal</div>
+      </div>
+
+      <div class="card mood">
+        <div class="card-title"><span class="badge"></span>Mood Today</div>
+        <div class="mood-row">
+          ${["😞","😕","😐","🙂","😍"].map((e,i)=>`<span class="mood-emoji ${state.mood===i?'selected':''}" data-index="${i}">${e}</span>`).join('')}
+        </div>
+        <div class="mood-caption">tap your mood!</div>
+      </div>
+
+      <div class="card gratitude">
+        <div class="card-title"><span class="badge"></span>Gratitude</div>
+        ${state.gratitude.map((v,i)=>`
+          <div class="gratitude-row">
+            <div class="gratitude-num">${i+1}.</div>
+            <input type="text" data-index="${i}" class="gratitude-input" value="${escapeAttr(v)}" placeholder="I'm grateful for...">
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card tomorrow">
+        <div class="card-title"><span class="badge"></span>Tomorrow's Plan</div>
+        ${state.tomorrow.map(p=>`
+          <div class="plan-row">
+            <div class="plan-dot"></div>
+            <input type="text" data-id="${p.id}" class="tomorrow-input" value="${escapeAttr(p.label)}" placeholder="...">
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card notes">
+        <div class="card-title"><span class="badge"></span>Notes</div>
+        <textarea class="notes-area" id="notesInput" placeholder="Anything else...">${state.notes}</textarea>
+      </div>
+
+      <div class="install-hint">💡 Tip: use your browser's "Add to Home Screen" option to install this planner as an app.</div>
+      <footer>small steps every day lead to big changes ♡</footer>
+    </div>
+  `;
+  root.innerHTML = html;
+  attachEvents();
+}
+
+function attachEvents(){
+  document.getElementById('dateInput').addEventListener('change', (e)=> loadState(e.target.value));
+
+  document.getElementById('focusInput').addEventListener('input', (e)=>{ state.focus = e.target.value; scheduleSave(); });
+
+  document.querySelectorAll('.priority-input').forEach(el=>{
+    el.addEventListener('input', ()=>{ state.priorities[el.dataset.index] = el.value; scheduleSave(); });
+  });
+
+  document.querySelectorAll('.todo-check').forEach(el=>{
+    el.addEventListener('change', ()=>{
+      const t = state.todos.find(x=>x.id===el.dataset.id);
+      t.done = el.checked; saveState(); render();
+    });
+  });
+  document.querySelectorAll('.todo-text').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const t = state.todos.find(x=>x.id===el.dataset.id);
+      t.label = el.value; scheduleSave();
+    });
+  });
+  document.querySelectorAll('[data-list="todos"]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      state.todos = state.todos.filter(x=>x.id!==el.dataset.id);
+      saveState(); render();
+    });
+  });
+  document.getElementById('addTodo').addEventListener('click', ()=>{
+    state.todos.push({ id:'t'+Date.now(), label:'', done:false });
+    saveState(); render();
+  });
+
+  document.querySelectorAll('.hour-time').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const h = state.hours.find(x=>x.id===el.dataset.id);
+      h.time = el.value; scheduleSave();
+    });
+  });
+  document.querySelectorAll('.hour-input').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const h = state.hours.find(x=>x.id===el.dataset.id);
+      h.text = el.value; scheduleSave();
+    });
+  });
+  document.querySelectorAll('[data-list="hours"]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      state.hours = state.hours.filter(x=>x.id!==el.dataset.id);
+      saveState(); render();
+    });
+  });
+  document.getElementById('addHour').addEventListener('click', ()=>{
+    state.hours.push({ id:'h'+Date.now(), time:'', text:'' });
+    saveState(); render();
+  });
+
+  document.querySelectorAll('.drop').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const idx = parseInt(el.dataset.index);
+      state.water = (state.water === idx+1) ? idx : idx+1;
+      saveState(); render();
+    });
+  });
+
+  document.querySelectorAll('.meal-input').forEach(el=>{
+    el.addEventListener('input', ()=>{ state.meals[el.dataset.meal] = el.value; scheduleSave(); });
+  });
+
+  document.querySelectorAll('.selfcare-check').forEach(el=>{
+    el.addEventListener('change', ()=>{
+      const s = state.selfcare.find(x=>x.id===el.dataset.id);
+      s.done = el.checked; saveState(); render();
+    });
+  });
+  document.querySelectorAll('.selfcare-text').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const s = state.selfcare.find(x=>x.id===el.dataset.id);
+      s.label = el.value; scheduleSave();
+    });
+  });
+  document.querySelectorAll('[data-list="selfcare"]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      state.selfcare = state.selfcare.filter(x=>x.id!==el.dataset.id);
+      saveState(); render();
+    });
+  });
+  document.getElementById('addSelfcare').addEventListener('click', ()=>{
+    state.selfcare.push({ id:'s'+Date.now(), label:'', done:false });
+    saveState(); render();
+  });
+
+  document.querySelectorAll('.goal-check').forEach(el=>{
+    el.addEventListener('change', ()=>{
+      const g = state.goals.find(x=>x.id===el.dataset.id);
+      g.done = el.checked; saveState(); render();
+    });
+  });
+  document.querySelectorAll('.goal-text').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const g = state.goals.find(x=>x.id===el.dataset.id);
+      g.label = el.value; scheduleSave();
+    });
+  });
+  document.querySelectorAll('[data-list="goals"]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      state.goals = state.goals.filter(x=>x.id!==el.dataset.id);
+      saveState(); render();
+    });
+  });
+  document.getElementById('addGoal').addEventListener('click', ()=>{
+    state.goals.push({ id:'g'+Date.now(), label:'', done:false });
+    saveState(); render();
+  });
+
+  document.querySelectorAll('.mood-emoji').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const idx = parseInt(el.dataset.index);
+      state.mood = (state.mood === idx) ? null : idx;
+      saveState(); render();
+    });
+  });
+
+  document.querySelectorAll('.gratitude-input').forEach(el=>{
+    el.addEventListener('input', ()=>{ state.gratitude[el.dataset.index] = el.value; scheduleSave(); });
+  });
+
+  document.querySelectorAll('.tomorrow-input').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const p = state.tomorrow.find(x=>x.id===el.dataset.id);
+      p.label = el.value; scheduleSave();
+    });
+  });
+
+  document.getElementById('notesInput').addEventListener('input', (e)=>{ state.notes = e.target.value; scheduleSave(); });
+}
+
+window.addEventListener('online', ()=>{ document.getElementById('offlineBanner')?.classList.remove('show'); });
+window.addEventListener('offline', ()=>{ document.getElementById('offlineBanner')?.classList.add('show'); });
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./service-worker.js').catch(e=>console.error('SW registration failed', e));
+  });
+}
+
+loadState(todayISO());
+</script>
+</body>
+</html>
